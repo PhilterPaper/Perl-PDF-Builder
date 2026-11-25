@@ -4071,13 +4071,14 @@ sub pass_end_state {
 
 		# three flavors of 'tid':
                 if      ($tid =~ /^#[^#]/) {
+                    # starts with single # followed by phy page number
 	            # physical page number target, may be internal or external
 		    # reuse $tppn since explicitly giving
 		    $tppn = substr($tid, 1);
                     # have target file (if ext) and physical page number
 		    $fit = 'fit' if $fit eq ''; # default show whole page
 		    if ($tfn eq '') {
-		        # internal link to page object at $tx,$ty fit
+		        # internal link (goto) to page object at $tx,$ty fit
                         if ($tppn != $cur_tgt_page) {
                             $tgt_page = $pdf->openpage($tppn);
 			    $cur_tgt_page = $tppn;
@@ -4086,13 +4087,14 @@ sub pass_end_state {
 				     (split /,/, $fit), 
 				     'rect'=>$rect, 'border'=>$link_border);
 		    } else {
-		        # external link to physical page
+		        # external link (pdf) to physical page
 			$annot->pdf($tfn, $tppn,
 				    (split /,/, $fit), 
 				    'rect'=>$rect, 'border'=>$link_border);
 		    }
 
 	        } elsif ($tid =~ /^##/) {
+                    # starts with double # followed by named destination label
 		    # Named Destination given (ignore 'fit' if given)
 		    # external if filepath not ''
 		    my $nd = substr($tid, 1);
@@ -4107,6 +4109,7 @@ sub pass_end_state {
 		    }
 
 	        } else {
+                    # does not start with either ## or #, link is internal (goto)
 		    # id defined elsewhere, at $tgt_page from target
 		    if ($fit eq '') {
 		        # default fit is xyz x-$delta_x,y+$delta_y,undef
@@ -4119,7 +4122,9 @@ sub pass_end_state {
 		    if ($tppn =~ m/^\d+$/ && $tppn != $cur_tgt_page) {
                         $tgt_page = $pdf->openpage($tppn);
 		        $cur_tgt_page = $tppn;
-		    }
+		    } else {
+                        $tgt_page = $tid;
+                    }
 		    $annot->goto($tgt_page, 
 			         (split /,/, $fit), 
 			         'rect'=>$rect, 'border'=>$link_border);

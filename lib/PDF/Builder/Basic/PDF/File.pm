@@ -21,7 +21,7 @@ use strict;
 use warnings;
 
 # VERSION
-our $LAST_UPDATE = '3.028'; # manually update whenever code is changed
+our $LAST_UPDATE = '3.029'; # manually update whenever code is changed
 
 =head1 NAME
 
@@ -872,8 +872,20 @@ sub readval {
         my $num = $1 + 0; # ensure seen as decimal value
         $value = $2 + 0;
         $str =~ s/^([0-9]+)(?:$ws_char|$re_comment)+([0-9]+)(?:$ws_char|$re_comment)+obj//s;
+        my $is_xref = delete $opts{'is_xref'};
         ($obj, $str) = $self->readval($str, %opts);
-        if ($result = $self->test_obj($num, $value)) {
+        if ($is_xref) {
+            # While reading cross-reference streams, return the object without
+            # caching it.  The object is syntactically required to have an
+            # object ID, but that ID is only relevant if it also shows up in a
+            # cross-reference table.
+            #
+            # Some PDF writers (notably Apple's Quartz in AppendMode) reuse the
+            # previous cross-reference stream's object ID, which results in an
+            # infinite loop if the objects are cached and the new stream object
+            # gets merged with the old stream object.
+            $result = $obj;
+        } elsif ($result = $self->test_obj($num, $value)) {
             $result->merge($obj);
         } else {
             $result = $obj;
@@ -1401,10 +1413,11 @@ sub locate_obj {
                 return;        # if $ref->[2] eq 'f';
             }
         }
+        last unless defined $tdict->{' prev'};
         $tdict = $tdict->{' prev'};
-	if ($seen->{$tdict->{' loc'}}) {
-	    die "Malformed PDF: trailer contains a loop or repeated object ID";
-	}
+       #if ($seen->{$tdict->{' loc'}}) {
+       #    die "Malformed PDF: trailer contains a loop or repeated object ID";
+       #}
     }
 
     return;
@@ -1562,7 +1575,7 @@ sub _unpack_xref_stream {
 }
 
 sub readxrtr {
-    my ($self, $xpos, %options) = @_;
+    my ($self, $xpos, $loop_check, %options) = @_;
     # $xpos SHOULD be pointing to "xref" keyword 
     #    UNLESS an xref stream is in use (v 1.5+)
     # copy dashed option names to preferred undashed names
@@ -1763,7 +1776,7 @@ sub readxrtr {
         }
 
         # done with cross reference table, so go on to trailer
-        if ($buf !~ /^\s*trailer\b/i && $options{'diags'} == 1) {  #orig 'die'
+        if ($buf !~ /^\s*trailer\b/i && $options{'diags'} == 1) {  # orig 'die'
             warn "Malformed trailer in PDF file $self->{' fname'} at " . ($fh->tell() - length($buf));
         }
 
@@ -1774,8 +1787,9 @@ sub readxrtr {
     } elsif ($buf =~ m/^(\d+)\s+(\d+)\s+obj/i) { # object for xref stream
         my ($xref_obj, $xref_gen) = ($1, $2);
 	$PDF::Builder::global_pdf->verCheckOutput(1.5, "importing cross-reference stream");
+
         # XRef streams
-        ($tdict, $buf) = $self->readval($buf);
+        ($tdict, $buf) = $self->readval($buf, is_xref => 1);
 
         unless ($tdict->{' stream'}) {
 	    if ($options{'diags'} == 1) {
@@ -1829,7 +1843,7 @@ sub readxrtr {
             }
         }
 
-    } else {  #orig 'die'
+    } else {  # orig 'die'
 	if ($options{'diags'} == 1) {
             warn "Malformed xref in PDF file $self->{' fname'}";
 	}
@@ -1841,9 +1855,22 @@ sub readxrtr {
     $tdict->{' loc'} = $xpos;
     $tdict->{' xref'} = $xlist;
     $self->{' maxobj'} = $xmin + 1 if $xmin + 1 > $self->{' maxobj'};
-    $tdict->{' prev'} = $self->readxrtr($tdict->{'Prev'}->val(), %options)
-        if (defined $tdict->{'Prev'} and $tdict->{'Prev'}->val() != 0);
-    delete $tdict->{' prev'} unless defined $tdict->{' prev'};
+   #$tdict->{' prev'} = $self->readxrtr($tdict->{'Prev'}->val(), %options)
+   #    if (defined $tdict->{'Prev'} and $tdict->{'Prev'}->val() != 0);
+   #delete $tdict->{' prev'} unless defined $tdict->{' prev'};
+    unless ($loop_check) {
+        $self->{' xref_seen'} = {};
+    } else {
+        $self->{' xref_seen'} //= {};
+    }
+    $self->{' xref_seen'}->{$xpos} = 1;
+    if (defined $tdict->{'Prev'} and $tdict->{'Prev'}->val() != 0) {
+        my $prev = $tdict->{'Prev'}->val();
+        if ($loop_check and $self->{' xref_seen'}->{$prev}) {
+            die "Malformed PDF: trailer contains a circular reference";
+        }
+        $tdict->{' prev'} = $self->readxrtr($prev, 1);
+    }
 
     return $tdict;
 } # end of readxrtr()

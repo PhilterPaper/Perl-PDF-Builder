@@ -829,18 +829,14 @@ satisfactory to leave sufficient _margins_ around document content on standard
 US Letter _or_ A4 media, with the following **minimum** margins (allowing
 3mm/.125" for paper handling, plus extra for media size differences):
 
-`bottom: 3mm = .125" = 9pt`  (bottom same for all media)
+    bottom: 3mm = .125" = 9pt  (bottom same for all media)
+    left:   3mm = .125" = 9pt  (left same for all media)
 
-`left:   3mm = .125" = 9pt`  (left same for all media)
+    A4 top:     21mm = .83" = 60pt (A4 taller than Letter)
+    Letter top: 3mm = .125" = 9pt
 
-
-`A4 top:     21mm = .83" = 60pt` (A4 taller than Letter)
-
-`Letter top: 3mm = .125" = 9pt`
-
-`Letter right:  9mm = .375" = 27pt` (Letter wider than A4)
-
-`A4 right:      3mm = .125" = 9pt`
+    Letter right:  9mm = .375" = 27pt (Letter wider than A4)
+    A4 right:      3mm = .125" = 9pt
 
 If not using the _Universal_ size, you can choose _Letter_ size, with an
 extra-wide right margin of at least 27pt, or _A4_ size media with an extra

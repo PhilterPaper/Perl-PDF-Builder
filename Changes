@@ -1,6 +1,6 @@
 See also INFO/Changes_2025 for earlier version 3 release logs.
 
-3.029     2026-09-10    UNRELEASED 
+3.029     2026-11-24    UNRELEASED
 * = work in progress
 
   ==== New features
@@ -15,6 +15,11 @@ See also INFO/Changes_2025 for earlier version 3 release logs.
       META.yml
      Split out column() and related routines into their own file. Refactor
       column() code to improve maintainability.
+
+    contrib/pdf-debug.pl
+     Minor update per PDF::API2 2.049 release, to print the decoded contents
+      of a cross-reference stream, and to give error message if requested
+      object doesn't exist.
 
     tools/md2html.pl (new), MANIFEST
      A utility to convert .md (Markdown) files into .html (browser) files, which
@@ -37,6 +42,16 @@ See also INFO/Changes_2025 for earlier version 3 release logs.
 *   lib/PDF/Builder/Content/Column.pm
      Fix problem with loss of vertical margin between bottom of a list
       and top of a paragraph.
+
+    lib/PDF/Builder/Basic/PDF/File.pm
+     Prevent an infinite loop if a series of cross-reference tables contain
+      a circular reference. Prevent an infinite loop in PDFs with multiple
+      cross-reference streams using the same object ID. Both from PDF::API2
+      2.049 release.
+
+    lib/PDF/Builder.pm
+     Improve unclear documentation for import_page() and embed_page() methods.
+      Strengthen reminder about taking care when using copyannots.
 
     lib/PDF/Builder/Content/Column.pm
      Fix for #241, courtesy of "dracos" (M Somerville). Extra long words were

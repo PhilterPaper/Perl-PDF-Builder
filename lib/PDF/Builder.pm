@@ -6,7 +6,7 @@ use warnings;
 # $VERSION defined here so developers can run PDF::Builder from git.
 # it should be automatically updated as part of the CPAN build.
 our $VERSION = '3.028'; # VERSION
-our $LAST_UPDATE = '3.028'; # manually update whenever code is changed
+our $LAST_UPDATE = '3.029'; # manually update whenever code is changed
 
 # updated during CPAN build
 my $GrTFversion  = 19;       # minimum version of Graphics::TIFF
@@ -60,10 +60,10 @@ my @font_path = __PACKAGE__->set_font_path(
 		  '/WinNT/Fonts'
 	                                  );
 
-our @MSG_COUNT = (0,  # [0] Graphics::TIFF not installed
-	          0,  # [1] Image::PNG::Libpng not installed
-		  0,  # [2] save/restore in text mode
-		  0,  # [3] Times-Roman core font substituted for Times
+our @MSG_COUNT = (0,  # [0] warned Graphics::TIFF not installed
+	          0,  # [1] warned Image::PNG::Libpng not installed
+		  0,  # [2] warned save/restore in text mode
+		  0,  # [3] warned Times-Roman core font substituted for Times
 		  0,  # [4] TBD...
 	         );
 our $outVer = 1.4; # desired PDF version for output, bump up w/ warning on read or feature output
@@ -1720,7 +1720,10 @@ pages to preserve graphics-state for modification.
 
 =item copyannots
 
-enables importing of annotations (B<*EXPERIMENTAL*>).
+enables importing of annotations in C<import_page()>. (B<*EXPERIMENTAL*> A
+number of problems have been seen when trying to use this feature when
+importing pages, especially with advanced and unsupported PDF features such as
+StructElem (accessibility), so use with care and be prepared for it I<not> to work!).
 
 =back
 
@@ -2552,9 +2555,15 @@ sub open_page {
 
     $page = $pdf->import_page($source_pdf, $source_page_number)
 
+    $page = $pdf->import_page($source_pdf, $source_page_object)
+
     $page = $pdf->import_page($source_pdf, $source_page_number, $target_page_number)
 
     $page = $pdf->import_page($source_pdf, $source_page_number, $target_page_object)
+
+    $page = $pdf->import_page($source_pdf, $source_page_object, $target_page_number)
+
+    $page = $pdf->import_page($source_pdf, $source_page_object, $target_page_object)
 
 =over
 
@@ -2562,15 +2571,22 @@ Imports a page from $source_pdf and adds it to the specified position
 in $pdf.
 
 If the C<$source_page_number> is omitted, 0, or -1; the last page of the 
-source is imported.
+source is imported. This parameter may instead be a page I<object>. It should
+normally be from the same PDF as C<$source_pdf>.
+
 If the C<$target_page_number> is omitted, 0, or -1; the imported page will be
 placed as the new last page of the target (C<$pdf>).
 Otherwise, as with the C<page()> method, the page will be inserted before an 
 existing page of that number.
 
 B<Note:> If you pass a page I<object> instead of a page I<number> for
+C<$source_page_number>, the contents of the page will be from that object. It
+should be from the C<$source_pdf>. A page number will be read from the
+C<$source_pdf>.
+
+B<Note:> If you pass a page I<object> instead of a page I<number> for
 C<$target_page_number>, the contents of the page will be B<merged> into the
-existing page.
+existing page. A page number will have a new, empty page created.
 
 B<Example:>
 
@@ -2588,11 +2604,21 @@ B<Example:>
 
 B<Note:> You can only import a page from an existing PDF file.
 
+B<Note:> See also I<copyannots> warning above.
+
 B<Alternate name:> importpage
 
 This name is still valid in PDF::API2, so it is included here for compatibility.
 
 =back
+
+=head3 Notes on internals
+
+To avoid conflicts with already-existing resource namespace settings, 
+C<import_page()> will import the page into a "form" via C<embed_page()>.
+
+By default, annotations (links, etc.) and forms are I<not> copied over unless
+the global setting C<copyannots> is set to I<true> (1).
 
 =cut
 
@@ -2611,18 +2637,24 @@ sub import_page {
     }
 
     if (ref($s_idx) eq 'PDF::Builder::Page') {
+        # source page is a page object
         $s_page = $s_idx;
     } else {
+        # source page is a page number -- open that page object
         $s_page = $s_pdf->open_page($s_idx);
 	croak "Unable to open page '$s_idx' in source PDF" unless defined $s_page;
     }
 
     if (ref($t_idx) eq 'PDF::Builder::Page') {
+        # target page is an existing page object, presumably in target PDF
         $t_page = $t_idx;
     } else {
-        if ($self->pages() < $t_idx) {
+        # target page is a page number -- create that page object in target PDF
+        if ($t_idx == 0 || $self->pages() == 0 || $self->pages() < $t_idx) {
+            # beyond last page (or 0) -- create a new last page
             $t_page = $self->page();
         } else {
+            # with page range -- insert new page before existing t_idx page
             $t_page = $self->page($t_idx);
         }
     }
@@ -2650,7 +2682,7 @@ sub import_page {
 
     # copy annotations and/or form elements as well
     if (exists $s_page->{'Annots'} and $s_page->{'Annots'} and $self->{'copyannots'}) {
-        # first set up the AcroForm, if required
+        # first set up the AcroForm, if required (in original page)
         my $AcroForm;
         if (my $a = $s_pdf->{'pdf'}->{'Root'}->realise()->{'AcroForm'}) {
             $a->realise();
@@ -2666,8 +2698,11 @@ sub import_page {
             $self->{'pdf'}->new_obj($t_a);
             # these objects are likely to be both annotations and Acroform fields
             # key names are copied from PDF Reference 1.4 (Tables)
+
+            # Annotations mostly
             my @k = (
-                qw( Type Subtype Contents P Rect NM M F BS Border AP AS C CA T Popup A AA StructParent Rotate
+                # P removed from common list, per note later
+                qw( Type Subtype Contents Rect NM M F BS Border AP AS C CA T Popup A AA StructParent Rotate
                 ),                                  # Annotations - Common (8.10)
                 qw( Subtype Contents Open Name ),   # Text Annotations (8.15)
                 qw( Subtype Contents Dest H PA ),   # Link Annotations (8.16)
@@ -2685,6 +2720,7 @@ sub import_page {
                                                     # Printers Mark Annotations (none)
                                                     # Trap Network Annotations (none)
             );
+            # more stuff, for AcroForms
             push @k, (
                 qw( Subtype FT Parent Kids T TU TM Ff V DV AA
                 ),                                  # Fields - Common (8.49)
@@ -2695,24 +2731,26 @@ sub import_page {
                 qw( Opt TI I ),                     # Choice field (8.59)
             ) if $AcroForm;
 
-            # sorting out dupes
+            # sorting out dupes by turning list k into hash ky
             my %ky = map { $_ => 1 } @k;
-            # we do P separately, as it points to the page the Annotation is on
-            delete $ky{'P'};
+           ## we do P separately, as it points to the page the Annotation is on
+           #delete $ky{'P'};
             # copy everything else
-            foreach my $k (keys %ky) {
-                next unless defined $a->{$k};
-                $a->{$k}->realise();
-                $t_a->{$k} = _walk_obj({}, $s_pdf->{'pdf'}, $self->{'pdf'}, $a->{$k});
+            foreach my $kk (keys %ky) {
+                next unless defined $a->{$kk};
+                $a->{$kk}->realise();
+                $t_a->{$kk} = _walk_obj({}, $s_pdf->{'pdf'}, $self->{'pdf'}, $a->{$kk});
             }
             $t_a->{'P'} = $t_page;
+# t_a should be a complete Annot object? DOESN'T APPEAR TO BE!!!!!!!!!!!!!
             push @Annots, $t_a;
+            # TBD what's in @Fields at this point? push t_a to BOTH Annots and Fields?
             push @Fields, $t_a if ($AcroForm and $t_a->{'Subtype'}->val() eq 'Widget');
-        }
+        } # loop through each Annots element
         $t_page->{'Annots'} = PDFArray(@Annots);
         $AcroForm->{'Fields'} = PDFArray(@Fields) if $AcroForm;
         $self->{'pdf'}->{'Root'}->{'AcroForm'} = $AcroForm;
-    }
+    } # copyannots set, annotations and forms copied
     $t_page->{' imported'} = 1;
 
     $self->{'pdf'}->out_obj($t_page);
@@ -2725,10 +2763,14 @@ sub import_page {
 
     $xoform = $pdf->embed_page($source_pdf, $source_page_number)
 
+    $xoform = $pdf->embed_page($source_pdf, $source_page_object)
+
 =over
 
 Returns a Form XObject created by extracting the specified page from 
-C<$source_pdf>.
+C<$source_pdf>. The first argument must be an opened PDF document,
+while the second argument may either be the (physical) page number in
+that PDF, or a page I<object> from it.
 
 This is useful if you want to transpose the imported page somewhat
 differently onto a page (e.g. two-up, four-up, etc.).
@@ -2767,7 +2809,15 @@ This is the older name; it is kept for compatibility.
 
 =back
 
+This function is also used by C<import_page()> (C<importpage()>).
+
 =cut
+
+# TBD There is no check that a page object (as the second argument) is
+# from the same file as the Builder object (the first argument), although
+# various bits of information are taken from the Builder object (opened
+# PDF), so presumably it should be a page object (as opposed to a physical
+# page number) from the same PDF.
 
 sub importPageIntoForm { return embed_page(@_); } ## no critic
 
@@ -2784,8 +2834,11 @@ sub embed_page {
     $xo = $self->xo_form();
 
     if (ref($s_idx) eq 'PDF::Builder::Page') {
+        # page object (presumably from same PDF as $s_pdf) but no check that it's
+        # from the same one!
         $s_page = $s_idx;
     } else {
+        # physical page number given, get page object from source PDF $s_pdf
         $s_page = $s_pdf->open_page($s_idx);
 	croak "Unable to open page '$s_idx' in source PDF" unless defined $s_page;
     }
@@ -2794,6 +2847,8 @@ sub embed_page {
     $self->{'apiimportcache'}->{$s_pdf} ||= {};
 
     # This should never get past MediaBox, since it's a required object.
+    # Note that *Box could all be at the PDF level, and none at page level!
+    # TBD confirm that Page *Boxes take precedence over PDF
     foreach my $k (qw(MediaBox ArtBox TrimBox BleedBox CropBox)) {
        #next unless defined $s_page->{$k};
        #my $box = _walk_obj($self->{'apiimportcache'}->{$s_pdf}, $s_pdf->{'pdf'}, 
@@ -2802,7 +2857,7 @@ sub embed_page {
         my $box = _walk_obj($self->{'apiimportcache'}->{$s_pdf}, $s_pdf->{'pdf'}, 
             $self->{'pdf'}, $s_page->find_prop($k));
         $xo->bbox(map { $_->val() } $box->elements());
-        last;
+        last;  # only does first one found, but in page or PDF? TBD
     }
     $xo->bbox(0,0, 612,792) unless defined $xo->{'BBox'}; # US Letter default
 

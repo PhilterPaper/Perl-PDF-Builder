@@ -732,6 +732,7 @@ sub _fix_on_open {
 	   $child->_fix_on_open();
 	}
     }
+    return;
 }
 
 1;
