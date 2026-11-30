@@ -136,7 +136,7 @@ supported. The intent is to not waste time and effort trying to fix bugs which
 are an artifact of old Perl releases. Frankly, if you're running a Perl version
 more than 6 years old, you should be thinking about upgrading.
 
-Usually about once a year the minimum level is bumped up, but this depends on 
+Usually about once a year the minimum level is bumped up, but this depends on
 whether Strawberry releases the newest Perl level. As Strawberry Perl releases 
 new Perl levels, usually on an annual basis, we intend to bump up our required 
 minimum Perl level (even-numbered production releases), to keep support for the 
@@ -345,7 +345,7 @@ US Letter _or_ A4 media, with the following **minimum** margins (allowing
     bottom: 3mm = .125" = 9pt  (bottom same for all media)
     left:   3mm = .125" = 9pt  (left same for all media)
 
-    A4 top:     21mm = .83" = 60pt (A4 taller than Letter) 
+    A4 top:     21mm = .83" = 60pt (A4 taller than Letter)
     Letter top: 3mm = .125" = 9pt
 
     Letter right:  9mm = .375" = 27pt (Letter wider than A4)

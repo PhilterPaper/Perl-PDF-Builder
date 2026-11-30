@@ -1,15 +1,41 @@
 # Road Map for Future Development of PDF::Builder
 ### 30 July 2026
 
-In order to encourage others to contribute code and/or algorithms to the effort, I am publishing this road map of where I would like the product to go. Please, no copyrighted code or patented algorithms, unless the owner releases them under an Open Source license! The content of this road map is open to discussion, too, on the GitHub bugs list (feature requests with the "enhancement" label or "general discussion" label). If you have a one-off suggestion, there is a contact page on my site (catskilltech.com), so you don't have to sign up for GitHub to be heard (although, it will be useful in the future to be able to use GitHub's facilities).
+In order to encourage others to contribute code and/or algorithms to the
+effort, I am publishing this road map of where I would like the product to go.
+Please, no copyrighted code or patented algorithms, unless the owner releases
+them under an Open Source license! The content of this road map is open to
+discussion, too, on the GitHub bugs list (feature requests with the
+"enhancement" label or "general discussion" label). If you have a one-off
+suggestion, there is a contact page on my site (catskilltech.com), so you don't 
+_have_ to sign up for GitHub to be heard (although, it will be useful in the
+future to be able to use GitHub's facilities).
 
-_The idea for this extensive list is also, in case I'm hit by a bus or something, to give someone incentive to take over the development of the product, by giving them a bunch of ideas to work on. Most or all of these are Enhancements, rather than outright Bugs (many of the former, and all of the latter, are in GitHub tickets)._
+_The idea for this extensive list is also, in case I'm hit by a bus or
+something, to give someone incentive to take over the development of the
+product, by giving them a bunch of ideas to work on. Most or all of these are
+Enhancements, rather than outright Bugs (many of the former, and all of the
+latter, are in GitHub tickets)._
 
-I make no promises that any of the following items _will_ be implemented (or _when_); it depends on how much free time I can come up with, and how many people chip in to help with code and algorithms. I'll be happy to discuss coding specific requirements for money/donations (but the result is still free software).
+I make no promises that any of the following items _will_ be implemented (or
+_when_); it depends on how much free time I can come up with, and how many
+people chip in to help with code and algorithms. I'll be happy to discuss
+coding specific requirements for money/donations (but the result is still free
+software).
 
-We are happy to accept well-coded PRs (Pull Requests), or even rough code and algorithms (so long as the thought process is clear). Just _please_ do not start on a project (even if it _is_ listed here) without discussing it with us (such as through a ticket). This can avoid the heartbreak and disappointment of doing a lot of work and then having it rejected because we don't like your coding style or it appears to be buggy, or simply isn't a direction we want to head in.
+We are happy to accept well-coded PRs (Pull Requests), or even rough code and
+algorithms (so long as the thought process is clear). Just _please_ do not
+start on a project (even if it _is_ listed here) without discussing it with us
+(such as through a ticket). This can avoid the heartbreak and disappointment of
+doing a lot of work and then having it rejected because we don't like your
+coding style or it appears to be buggy, or simply isn't a direction we want to
+head in.
 
-The assignment to sections is somewhat arbitrary, and an item could move from one section to another. Some of these items are already listed in bug reports, or as feature requests. There is no particular order to these items (i.e., they are not ranked by priority). Items will be removed from the list (and perhaps others added) as they are completed, at each release.
+The assignment to sections is somewhat arbitrary, and an item could move from
+one section to another. Some of these items are already listed in bug reports,
+or as feature requests. There is no particular order to these items (i.e., they
+are not ranked by priority). Items will be removed from the list (and perhaps
+others added) as they are completed, at each release.
 
 ## I. Items to add to the core product
 

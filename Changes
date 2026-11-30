@@ -1,9 +1,13 @@
 See also INFO/Changes_2025 for earlier version 3 release logs.
 
-3.029     2026-11-24    UNRELEASED
+3.029     2026-11-30    UNRELEASED
 * = work in progress
 
   ==== New features
+
+*   lib/PDF/Builder/Content/Column.pm, examples/Column.pl
+     Implement white-space, text-wrap, and white-space-collapse CSS properties.
+      Implement <pre> and related tags.
 
 *   lib/PDF/Builder/Content/Column.pm
      Finish cross references for column() to support multiple passes, for
@@ -15,6 +19,13 @@ See also INFO/Changes_2025 for earlier version 3 release logs.
       META.yml
      Split out column() and related routines into their own file. Refactor
       column() code to improve maintainability.
+
+    devtools/md_post.pl
+     Add tool for developers, to be run after updating README.md and/or 
+      INFO/RoadMap.md. It copies the revised .md file to its place in the 
+      proj_docs project (for *.GitHub.io documentation), and for PDF::Builder
+      it updates examples/Column.pl with the revised README. It is not 
+      shipped with the product, so it is not in the MANIFEST.
 
     contrib/pdf-debug.pl
      Minor update per PDF::API2 2.049 release, to print the decoded contents
@@ -42,6 +53,10 @@ See also INFO/Changes_2025 for earlier version 3 release logs.
 *   lib/PDF/Builder/Content/Column.pm
      Fix problem with loss of vertical margin between bottom of a list
       and top of a paragraph.
+
+    lib/PDF/Builder/Conntent/Column.pm
+     Fix hang problem when encountering some unsupported HTML tags
+      such as <pre>.
 
     lib/PDF/Builder/Basic/PDF/File.pm
      Prevent an infinite loop if a series of cross-reference tables contain
@@ -124,3 +139,9 @@ Note that INFO/Changes-ver_2 (for changes released for PDF::API2, and
 incorporated into PDF::Builder) is NOT being updated any longer. You may
 assume that any change logged for API2 has also been incorporated into
 Builder, with any exceptions or differences noted here.
+
+Specifically, NOT in PDF::Builder is the "sparse read" change to PDF::API2.
+Although this appears to improve performance (by not requiring that the
+entire PDF be read in upon open), I am reluctant to implement it because it
+appears to have caused a handful of serious bugs. I may revisit this in the
+future.
