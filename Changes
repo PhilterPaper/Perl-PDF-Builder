@@ -64,6 +64,13 @@ See also INFO/Changes_2025 for earlier version 3 release logs.
      Fix problem with loss of vertical margin between bottom of a list
       and top of a paragraph.
 
+    devtools/md_post.pl, tools/1_pc.pl
+     Fix missing hash-bang that Perl Critic was complaining about.
+      Perl Critic also complains about @ISA not being declared "local" in
+      lib/PDF/Builder/Util.pm and lib/PDF/Builder/Basic/PDF/Utils.pm, but
+      "fixing" that breaks code badly. This needs to be looked at again. For
+      now, skip that error message in 1_pc.
+
     lib/PDF/Builder/Basic/PDF/File.pm
       Per PDF::API2 change, properly handle PDFs with dictionaries or arrays
        that are empty except for whitespace or comments.

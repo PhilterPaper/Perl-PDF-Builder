@@ -70,6 +70,8 @@ my @ignore_list = (
 # 4 'use constant' for conversion factors in Boxes.pl, 3 in RMtutorial.pl
      "Pragma \"constant\" used at", # will have to investigate why "use constant"
                                     # is flagged. TBD
+     " should be assigned as \"local\" at line ", # can't make this change in Util.pm
+                                    # and Utils.pm... breaks them!
 
   # common level 3 warnings to ignore for now
      '"die" used instead of "croak"',  # 
