@@ -321,7 +321,7 @@ sub open {
     # should point to either xref table ('xref'), or object with xref stream
     $self->{' xref_position'} = $xpos;
 
-    my $tdict = $self->readxrtr($xpos, %options);
+    my $tdict = $self->readxrtr($xpos, 0, %options);
     foreach my $key (keys %$tdict) {
         $self->{$key} = $tdict->{$key};
     }
@@ -777,6 +777,7 @@ sub readval {
 
     $str =~ s/^$ws_char+//;               # Ignore initial white space
     $str =~ s/^\%[^\015\012]*$ws_char+//; # Ignore comments
+    last if $str =~ m/^>>/;
 
     if      ($str =~ m/^<</s) {
         # Dictionary
@@ -967,6 +968,7 @@ sub readval {
         while ($str !~ m/^\]/) {
             $str =~ s/^$ws_char+//;               # Ignore initial white space
             $str =~ s/^\%[^\015\012]*$ws_char+//; # Ignore comments
+            last if $str =~ m/^\]/;
 
             ($value, $str) = $self->readval($str, %opts);
             $result->add_elements($value);
@@ -1508,7 +1510,7 @@ sub add_obj {
 
 =head2 readxrtr
 
-    $tdict = $p->readxrtr($xpos, %options)
+    $tdict = $p->readxrtr($xpos, $loop_check, %options)
 
 =over
 
@@ -1523,6 +1525,12 @@ anonymous hash of cross reference elements by object number. Each element
 consists of an array of 3 elements corresponding to the three elements read
 in [location, generation number, free or used]. See the PDF specification
 for details.
+
+C<$xpos> should be pointing to "xref" keyword, unless 
+an xref stream is in use (v 1.5+).
+
+C<$loop_check> is set to 1 to check for circular definitions in the 
+trailer cross-reference table, otherwise use 0.
 
 See C<open> for options allowed.
 
