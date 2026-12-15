@@ -1,13 +1,14 @@
 See also INFO/Changes_2025 for earlier version 3 release logs.
 
-3.029     2026-11-30    UNRELEASED
+3.029     2026-12-08    UNRELEASED
 * = work in progress
 
   ==== New features
 
 *   lib/PDF/Builder/Content/Column.pm, examples/Column.pl
      Implement white-space, text-wrap, and white-space-collapse CSS properties.
-      Implement <pre> and related tags.
+      Implement <pre> and related tags. Remove warning about <pre> encountered
+      in Column example.
 
 *   lib/PDF/Builder/Content/Column.pm
      Finish cross references for column() to support multiple passes, for
@@ -20,11 +21,19 @@ See also INFO/Changes_2025 for earlier version 3 release logs.
      Split out column() and related routines into their own file. Refactor
       column() code to improve maintainability.
 
-    devtools/md_post.pl
-     Add tool for developers, to be run after updating README.md and/or 
-      INFO/RoadMap.md. It copies the revised .md file to its place in the 
+*   Makefile.PL, META.json, META.yml, version, README.md, examples/Column.pl
+     Drop minimum required Perl version from 5.28 to 5.26. This is to accommodate
+      some users and dependent packages with a minimum Perl of 5.26. At some
+      point in the future we may drop it back to 5.24, if there is a call for
+      this. Note that new code may not be compatible with some level of Perl,
+      necessitating raising the minimum Perl to even higher than 5.28, but we
+      will try to avoid this.
+
+    devtools/md_post.pl (new)
+     Add tool for developers, to be run after updating README.md and/or
+      INFO/RoadMap.md. It copies the revised .md file to its place in the
       proj_docs project (for *.GitHub.io documentation), and for PDF::Builder
-      it updates examples/Column.pl with the revised README. It is not 
+      it updates examples/Column.pl with the revised README. It is not
       shipped with the product, so it is not in the MANIFEST.
 
     contrib/pdf-debug.pl
@@ -33,14 +42,15 @@ See also INFO/Changes_2025 for earlier version 3 release logs.
       object doesn't exist.
 
     tools/md2html.pl (new), MANIFEST
-     A utility to convert .md (Markdown) files into .html (browser) files, which
-      may be a more convenient way to view .md files than in an editor. Note 
-      that Text::MultiMarkdown is required to be installed. Text::Markdown can
-      be used in a pinch, but will not handle tables correctly.
+     A utility to convert .md (Markdown) files into .html (browser) files,
+      which may be a more convenient way to view .md files than in an editor.
+      Note that Text::MultiMarkdown is required to be installed. Text::Markdown
+      can be used in a pinch (requiring a slight change to the code), but will
+      not handle tables correctly.
 
     lib/PDF/Builder/Content.pm
      In addition to the existing positional parameter flags move, larc (larger),
-      and dir (reverse), bogen() now permits option-style 'move'=>flag, 
+      and dir (reverse), bogen() now permits option-style 'move'=>flag,
       'larc'=>flag (or 'larger'=>flag), and 'dir'=>flag (or 'reverse'=>flag)
       in addition to, or instead of, the positional flags.
 
@@ -54,9 +64,13 @@ See also INFO/Changes_2025 for earlier version 3 release logs.
      Fix problem with loss of vertical margin between bottom of a list
       and top of a paragraph.
 
+    lib/PDF/Builder/Basic/PDF/File.pm
+      Per PDF::API2 change, properly handle PDFs with dictionaries or arrays
+       that are empty except for whitespace or comments.
+
     lib/PDF/Builder/Conntent/Column.pm
-     Fix hang problem when encountering some unsupported HTML tags
-      such as <pre>.
+     Fix hang problem when encountering some currently unsupported HTML tags
+      such as <img>.
 
     lib/PDF/Builder/Basic/PDF/File.pm
      Prevent an infinite loop if a series of cross-reference tables contain
@@ -66,7 +80,8 @@ See also INFO/Changes_2025 for earlier version 3 release logs.
 
     lib/PDF/Builder.pm
      Improve unclear documentation for import_page() and embed_page() methods.
-      Strengthen reminder about taking care when using copyannots.
+      Strengthen reminder about taking care when using copyannots. Ref #240,
+      which is not yet fixed.
 
     lib/PDF/Builder/Content/Column.pm
      Fix for #241, courtesy of "dracos" (M Somerville). Extra long words were
@@ -81,36 +96,36 @@ See also INFO/Changes_2025 for earlier version 3 release logs.
       of ".pl" files run via system() within other Perl programs.
 
     README.md, INFO/RoadMap.md (renamed), INFO/Prereq_fixes.md
-     Adjust formatting so that lists are not ended by paragraphs within list 
-      items. Redo Road Map to list all the "to do" enhancements from various
-      sources, all in one place, and change from plain text to Markdown. Add
-      "perl" to system() commands when running .pl programs.
+     Adjust formatting so that markdown lists are not ended by paragraphs
+      within list items. Redo Road Map to list all the "to do" enhancements
+      from various sources, all in one place, and change from plain text to
+      Markdown.
 
-    lib/PDF/Builder.pm, lib/PDF/Builder/Outline.pm, 
+    lib/PDF/Builder.pm, lib/PDF/Builder/Outline.pm,
       examples/055_outlines_serial (new),
-      examples/055_outlines_multilevel (new), MANIFEST, examples/README, 
+      examples/055_outlines_multilevel (new), MANIFEST, examples/README,
       examples/examples.output, tools/3_examples.pl
      Per #207, implement Vadim Repin's fix to permit adding additional outline
-      entries to a document with existing outlines (was broken). Add a new 
-      example (outlines_serial) to demonstrate, and add a new example 
+      entries to a document with existing outlines (was broken). Add a new
+      example (outlines_serial) to demonstrate, and add a new example
       (outlines_multilevel) to show implementation of (already existing)
       two-level page outlines.
 
     lib/PDF/Builder.pm
      Per #228 Clarify in Builder.pm POD that ttffont()'s "file" input can be
       either a file path/name, or an existing Font::TTF::Font object. See
-      also PDF::API2 PR 92.
+      also PDF::API2 PR #92.
 
     lib/PDF/Builder/Content.pm
-     Per #208, squeeze out very tiny segments in bogen() calls, caused by 
-      numeric "noise" (very close to 0, usually within 10^-14 degree) primary 
-      angles. This does not affect arc(), pie(), or curve() calls, nor anyone 
+     Per #208, squeeze out very tiny segments in bogen() calls, caused by
+      numeric "noise" (very close to 0, usually within 10^-14 degree) primary
+      angles. This does not affect arc(), pie(), or curve() calls, nor anyone
       calling them.
 
     lib/PDF/Builder/Content/Text.pm, lib/PDF/Builder/Content.pm,
       examples/020_textunderline, examples/ContentText.pl
      Per #217, restore capability of textlabel() method to be called from
-      either text or graphics context. The original API2 implementation 
+      either text or graphics context. The original API2 implementation
       was in graphics context, which never made a lot of sense (this is
       text handling), and so long ago Builder moved it to the text context.
       However, some users wish to maintain API2 compatibility and to be
@@ -121,21 +136,21 @@ See also INFO/Changes_2025 for earlier version 3 release logs.
      Document Image::Info minimum version for SVGPDF usage.
 
     INFO/Prereq_fixes.md
-     Document how to install or upgrade HarfBuzz::Shaper optional prereq 
-      on Strawberry Perl (Windows) 5.28, if the latest (0.032 or higher) 
-      will not install or upgrade due to failure to build latest harfbuzz
+     Document how to install or upgrade HarfBuzz::Shaper optional prereq
+      on Strawberry Perl (Windows) 5.28, if the latest (0.032 or higher)
+      will not install or upgrade due to failure to build latest HarfBuzz
       library.
 
-    META.json, META.yml, xt/kwalitee.t (new), MANIFEST, README.md, 
+    META.json, META.yml, xt/kwalitee.t (new), MANIFEST, README.md,
       examples/Column.pl
      Add kwalitee for CPAN tests, update META files for minor errors. I can't
       find a good spec for META.yml, so it is possibly ignoring the 'provides'
-      section. No matter, as META.json is supposedly preferred by CPAN. Note 
+      section. No matter, as META.json is supposedly preferred by CPAN. Note
       that META.json is version 2 of the spec, while META.yml is version 1.4.
 
 (see INFO/Changes_2025 for earlier changes)
 
-Note that INFO/Changes-ver_2 (for changes released for PDF::API2, and 
+Note that INFO/Changes-ver_2 (for changes released for PDF::API2, and
 incorporated into PDF::Builder) is NOT being updated any longer. You may
 assume that any change logged for API2 has also been incorporated into
 Builder, with any exceptions or differences noted here.
