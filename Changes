@@ -21,7 +21,7 @@ See also INFO/Changes_2025 for earlier version 3 release logs.
      Split out column() and related routines into their own file. Refactor
       column() code to improve maintainability.
 
-*   Makefile.PL, META.json, META.yml, version, README.md, examples/Column.pl
+    Makefile.PL, META.json, META.yml, version, README.md, examples/Column.pl
      Drop minimum required Perl version from 5.28 to 5.26. This is to accommodate
       some users and dependent packages with a minimum Perl of 5.26. At some
       point in the future we may drop it back to 5.24, if there is a call for
@@ -63,6 +63,10 @@ See also INFO/Changes_2025 for earlier version 3 release logs.
 *   lib/PDF/Builder/Content/Column.pm
      Fix problem with loss of vertical margin between bottom of a list
       and top of a paragraph.
+
+    lib/PDF/Builder.pm, README.md, examples/Column.pl, LICENSE
+     A few places in the documentation still referred to the LICENSE file as
+      being in the INFO/ directory. This has been corrected.
 
     devtools/md_post.pl, tools/1_pc.pl
      Fix missing hash-bang that Perl Critic was complaining about.

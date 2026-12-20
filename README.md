@@ -279,7 +279,7 @@ This is free software, licensed under:
 EXCEPT for some files which are explicitly under other, compatible, licenses
 (the Perl License and the MIT License). You are permitted (at your option) to
 redistribute and/or modify this software (those portions under LGPL) at an
-LGPL version greater than 2.1. See INFO/LICENSE for more information on the
+LGPL version greater than 2.1. See `LICENSE` for more information on the
 licenses and warranty statement.
 
 ### Carrying On...

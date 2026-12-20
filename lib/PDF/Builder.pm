@@ -210,10 +210,10 @@ This is free software, licensed under:
 The GNU Lesser General Public License (LGPL) Version 2.1, February 1999
 
   (The master copy of this license lives on the GNU website.)
-  (A copy is provided in the INFO/LICENSE file for your convenience.)
+  (A copy is provided in the C<LICENSE> file for your convenience.)
 
 This section of Builder.pm is intended only as a very brief summary 
-of the license; please consider INFO/LICENSE to be the controlling version, 
+of the license; please consider C<LICENSE> to be the controlling version, 
 if there is any conflict or ambiguity between the two.
 
 This program is free software; you can redistribute it and/or modify it under

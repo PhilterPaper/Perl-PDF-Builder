@@ -3,6 +3,7 @@
 #   in case of duplicate names, .pod is used in preference to .pm
 # 
 # (c) copyright 2018-2022 Catskill Technology Services, LLC
+# (c) copyright 2027 Phil M Perry
 # licensed under license used in PDF::Builder package (LGPL 2.1+)
 #
 # there is partial code to implement --all to build all PODs, or update an
