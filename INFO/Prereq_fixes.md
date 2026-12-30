@@ -46,10 +46,10 @@ some Mac systems in order to properly test during installation.
 
 * **HarfBuzz::Shaper install or upgrade:** HarfBuzz::Shaper, an optional package
 for PDF::Builder, will not install or upgrade to version 0.032 (and later) on
-Perl 5.28 on Windows systems (tested with Strawberry Perl). Note that while
-'cpan' will attempt to install the latest (0.033+) HarfBuzz:Shaper, it is possible
-to manually install 0.031, which PDF::Builder will happily run on. The following
-instructions assume Strawberry Perl:
+Perl 5.26 or 5.28 on Windows systems (tested with Strawberry Perl). Note that
+while 'cpan' will attempt to install the latest (0.033+) HarfBuzz:Shaper, it is
+possible to manually install 0.031, which PDF::Builder will happily run on. The
+following instructions assume Strawberry Perl:
 
     * At cpan.org, go to HarfBuzz::Shaper
     * Select a different version, pick 0.031
@@ -59,8 +59,9 @@ instructions assume Strawberry Perl:
     * In a command prompt window (DOS shell), cd to the HarfBuzz-Shaper-0.031 directory you just created
     * cpan .
 
-    Your version 0.031 HarfBuzz::Shaper should be properly installed. If it doesn't
-install, try setting the environment variable (in @ENV) 'INCHS' to the value '1': 
+    Your version 0.031 HarfBuzz::Shaper should be properly installed. If it
+doesn't install, try setting the environment variable (in @ENV) 'INCHS' to the
+value '1': 
 
     * Windows Start > Settings > type in env in Search bar
     * Edit the system environment variables > Environment Variables
@@ -89,6 +90,10 @@ Since HarfBuzz::Shaper no longer attempts to install or build the harfbuzz
 library, you may find limitations on what level of HarfBuzz::Shaper you 
 can install on your system, unless you have some other way to update the
 harfbuzz library.
+
+   Note that HarfBuzz::Shaper on Perl **5.26** appears to have a limit of
+version **0.027**. Earlier Perl versions _might_ be limited to even earlier
+HarfBuzz versions, so take care if skiing off the marked area!
 
 * **SVGPDF install or upgrade on Strawberry Perl 5.34:** See SVGPDF ticket 12 
 on GitHub. SVGPDF requires package Image::Info to be installed, and only on
